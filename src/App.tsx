@@ -13,6 +13,11 @@ const VIEWS: { id: View; name: string }[] = [
   { id: "side", name: "Side" },
   { id: "exploded", name: "Exploded" },
 ];
+// Space background preference, kept in this browser only (same idea as the atlas "Effects" switch).
+const FX_KEY = "mx-fx";
+const readFx = () => { try { return localStorage.getItem(FX_KEY) !== "0"; } catch { return true; } };
+const saveFx = (on: boolean) => { try { localStorage.setItem(FX_KEY, on ? "1" : "0"); } catch { /* storage unavailable */ } };
+
 const SPEC: [string, string][] = [
   ["Chassis", "About 157 × 73 × 9.6 mm and 190 g, two-part back cover held by T5 star screws"],
   ["Display", "6.3″ OLED, punch-hole selfie camera"],
@@ -32,6 +37,9 @@ export default function App() {
   const [colour, setColour] = useState<Colourway>("blue");
   const [view, setView] = useState<View>("front");
   const [spin, setSpin] = useState(false);
+  const [fx, setFxState] = useState<boolean>(readFx);
+  const fxRef = useRef(fx);
+  const setFx = (on: boolean) => { setFxState(on); fxRef.current = on; saveFx(on); modelRef.current?.fx(on); };
   const [state3d, setState3d] = useState<"loading" | "ready" | "failed">("loading");
 
   useEffect(() => {
@@ -40,6 +48,7 @@ export default function App() {
     let model: PhoneModel | null = null;
     try {
       model = createPhoneModel(stageRef.current!, glRef.current!, labelsRef.current!, ui);
+      model.fx(fxRef.current);
       setState3d("ready");
     } catch (err) {
       console.error(err);
@@ -65,7 +74,7 @@ export default function App() {
         <p>A repairable phone running Methusalix OS and its peer-to-peer messenger, with chat, voice and video. Every screen is clickable.</p>
       </header>
       <main className="wrap">
-        <section className="stage" ref={stageRef} aria-label="3D phone model">
+        <section className={"stage" + (fx ? " fx" : "")} ref={stageRef} aria-label="3D phone model">
           <canvas id="gl" ref={glRef} />
           <div id="labels" ref={labelsRef} />
           {state3d !== "ready" && (
@@ -95,6 +104,11 @@ export default function App() {
           <div className="row">
             <button onClick={() => uiRef.current?.powerKey()}>Press power key</button>
             <button aria-pressed={spin} onClick={() => { const on = !spin; setSpin(on); modelRef.current?.spin(on); }}>Turntable</button>
+            <label className="switch" title="Starfield and slow comets behind the phone. Off shows the plain studio background.">
+              <input type="checkbox" role="switch" checked={fx} onChange={(e) => setFx(e.target.checked)} />
+              <span className="track" aria-hidden="true" />
+              Space background
+            </label>
           </div>
           <figure>
             <canvas id="ui" ref={flatRef} aria-label="Phone screen, flat view" />
@@ -108,7 +122,7 @@ export default function App() {
         </aside>
       </main>
       <footer className="foot">
-        <p>Concept mockup for illustration only. The device, Methusalix OS, the Methusalix app, the people and the messages are fictional. Messages and calls are simulated in your browser; nothing is sent anywhere and nothing is stored.</p>
+        <p>Concept mockup for illustration only. The device, Methusalix OS, the Methusalix app, the people and the messages are fictional. Messages and calls are simulated in your browser and never leave it.</p>
       </footer>
     </>
   );
