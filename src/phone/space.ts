@@ -1,13 +1,13 @@
 // Optional space background for the 3D stage: a starfield in three shells (slow parallax when you
-// orbit the phone) and a few comets drifting across on long, slow passes. Nothing else.
+// orbit the phone) and a few comets drifting slowly across the view. Nothing else.
 // Turned off, none of this is in the scene.
 
 import * as THREE from "three";
 
 export type Space = {
   group: THREE.Group;
-  /** t and dt in seconds */
-  update: (t: number, dt: number) => void;
+  /** t and dt in seconds; cam is the stage camera, used to aim comet passes into view */
+  update: (t: number, dt: number, cam: THREE.PerspectiveCamera) => void;
   dispose: () => void;
 };
 
@@ -66,9 +66,8 @@ export function createSpace(still: boolean): Space {
 
   /* ---- comets: each crosses on a slow straight pass, tail trailing; a new pass starts when one leaves ---- */
   const X = new THREE.Vector3(1, 0, 0);
-  const HALF = 300; // half-length of a pass, in scene units (1 = 10 mm; the phone is about 16 tall)
-  const comets = COMET_TINTS.map((tint, k) => {
-    const group = new THREE.Group();
+  const comets = COMET_TINTS.map((tint) => {
+    const group = new THREE.Group(); group.visible = false;
     const head = noRay(new THREE.Sprite(new THREE.SpriteMaterial({
       map: dot, color: new THREE.Color(tint[0], tint[1], tint[2]), transparent: true, depthWrite: false,
       blending: THREE.AdditiveBlending, toneMapped: false,
@@ -89,45 +88,51 @@ export function createSpace(still: boolean): Space {
       sizeAttenuation: false, blending: THREE.AdditiveBlending, toneMapped: false,
     })));
     group.add(head, tail); root.add(group);
-    return { k, group, head, tail, dir: new THREE.Vector3(), off: new THREE.Vector3(), s: 0, speed: rand(3.5, 6) };
+    return { group, head, tail, tailLen: TL, dir: new THREE.Vector3(), off: new THREE.Vector3(), s: 0, half: 1, wait: 0, speed: rand(3.5, 6) };
   });
   type Comet = (typeof comets)[number];
 
-  // First passes: heads start inside the default front view (also on a narrow phone screen),
-  // well behind the phone, so the comets are visible at load and drift out over about a minute.
-  const FIRST: [number[], number[]][] = [
-    [[1, -0.25, 0.05], [-40, 60, -440]],
-    [[-1, 0.15, -0.05], [45, -50, -500]],
-    [[0.35, -0.94, 0], [10, 95, -560]],
-  ];
   function place(c: Comet) {
     c.group.position.copy(c.off).addScaledVector(c.dir, c.s);
-    const edge = Math.max(0, Math.min(1, (HALF - Math.abs(c.s)) / 60)); // fade in and out at the ends
+    const edge = Math.max(0, Math.min(1, (c.half - Math.abs(c.s)) / 60)); // fade in and out at the ends
     (c.head.material as THREE.SpriteMaterial).opacity = edge;
     (c.tail.material as THREE.PointsMaterial).opacity = edge;
   }
-  function newPass(c: Comet, first: boolean) {
-    if (first) {
-      const [d, o] = FIRST[c.k];
-      c.dir.set(d[0], d[1], d[2]).normalize(); c.off.set(o[0], o[1], o[2]); c.s = 0;
-    } else {
-      c.dir.set(...onSphere(1));
-      // closest approach stays far out, so a comet is always background
-      c.off.set(...onSphere(1)); c.off.addScaledVector(c.dir, -c.off.dot(c.dir)).normalize().multiplyScalar(rand(400, 560));
-      c.s = -HALF;
-    }
+
+  // Every pass is aimed through what the camera sees right now, far behind the phone, so comets
+  // stay visible on a narrow phone screen and after the viewer has orbited the model.
+  const fwd = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3();
+  function aim(c: Comet, cam: THREE.PerspectiveCamera, first: boolean) {
+    cam.getWorldDirection(fwd);
+    right.crossVectors(fwd, cam.up).normalize(); up.crossVectors(right, fwd).normalize();
+    const depth = rand(420, 560);
+    const halfH = depth * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)), halfW = halfH * cam.aspect;
+    c.off.copy(cam.position).addScaledVector(fwd, depth)
+      .addScaledVector(right, rand(-0.35, 0.35) * halfW).addScaledVector(up, rand(-0.6, 0.6) * halfH);
+    const a = rand(-0.6, 0.6) + (Math.random() < 0.5 ? 0 : Math.PI); // mostly sideways, either way
+    c.dir.copy(right).multiplyScalar(Math.cos(a)).addScaledVector(up, Math.sin(a)).addScaledVector(fwd, rand(-0.1, 0.1)).normalize();
+    // long enough to enter, cross and leave the frame, tail included
+    c.half = (Math.abs(Math.cos(a)) * halfW + Math.abs(Math.sin(a)) * halfH) * 1.15 + c.tailLen + 20;
+    c.s = first ? rand(-0.5, 0.15) * c.half : -c.half; // first passes start already in view
     c.group.quaternion.setFromUnitVectors(X, c.dir); // the tail lies along local -x
+    c.group.visible = true;
     place(c);
   }
-  comets.forEach((c) => newPass(c, true));
+  let started = false;
 
   return {
     group: root,
-    update(t, dt) {
+    update(t, dt, cam) {
+      if (!started) { comets.forEach((c) => aim(c, cam, true)); started = true; }
       if (still) return;
       sky.rotation.y += dt * 0.0035; sky.rotation.x = Math.sin(t * 0.01) * 0.04;
       (near.material as THREE.PointsMaterial).opacity = 0.8 + Math.sin(t * 0.7) * 0.15;
-      comets.forEach((c) => { c.s += dt * c.speed; if (c.s > HALF) newPass(c, false); else place(c); });
+      comets.forEach((c) => {
+        if (c.wait > 0) { c.wait -= dt; if (c.wait <= 0) aim(c, cam, false); return; }
+        c.s += dt * c.speed;
+        if (c.s > c.half) { c.group.visible = false; c.wait = rand(2, 10); } // a short gap before the next pass
+        else place(c);
+      });
     },
     dispose() {
       root.traverse((o) => {
