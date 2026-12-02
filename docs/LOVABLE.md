@@ -54,7 +54,7 @@ Base URL: https://raw.githubusercontent.com/anauroch/methusalix/main/
 1. src/phone/data.ts   -> <base>src/phone/data.ts   (66 lines, sample chats and call log)
 2. src/phone/ui.ts     -> <base>src/phone/ui.ts     (482 lines, the phone OS and app drawn to a 2D canvas)
 3. src/phone/model.ts  -> <base>src/phone/model.ts  (248 lines, the three.js phone model)
-4. src/phone/space.ts  -> <base>src/phone/space.ts  (141 lines, optional starfield and slow comets)
+4. src/phone/space.ts  -> <base>src/phone/space.ts  (146 lines, optional starfield and slow comets)
 5. src/App.tsx         -> <base>src/App.tsx         (129 lines, page layout, controls, spec table, footer)
 6. src/main.tsx        -> <base>src/main.tsx        (10 lines)
 7. src/index.css       -> <base>src/index.css       (75 lines; replaces the starter CSS entirely, including the shadcn CSS variables)
@@ -86,40 +86,31 @@ Report each file you wrote and its line count so I can compare it with the list 
 
 ## Update prompt for the live project
 
-Use this in the existing Lovable project (methusalix.lovable.app) to pull in the changes since the first import: the space background, the footer wording, the swatch outline, and the parts of the first import that didn't match the repository.
+Use this in the existing Lovable project (methusalix.lovable.app) to pull in the latest change: comet passes are now aimed through the current camera view, so comets keep appearing on narrow phone screens and after orbiting. It also adds the light-mode theme-color tag that earlier imports dropped.
 
 ````text
 Update this project from the public GitHub repository https://github.com/anauroch/methusalix (branch: main).
 
-COPY, DON'T REWRITE. Fetch each file below from its raw URL and overwrite the file at the same path with exactly the same content. Don't redesign, refactor, reformat, shorten or "improve" anything, and don't touch files that aren't listed. If you can't fetch a URL, stop and tell me which one. Don't recreate a file from memory or from a description.
+COPY, DON'T REWRITE. Fetch each file below from its raw URL and overwrite the file at the same path with exactly the same content. Don't redesign, refactor, reformat, shorten or "improve" anything, and don't touch other files except for the head-metadata step below. If you can't fetch a URL, stop and tell me which one. Don't recreate a file from memory or from a description.
 
 Base URL: https://raw.githubusercontent.com/anauroch/methusalix/main/
-1. src/phone/space.ts  -> <base>src/phone/space.ts  (141 lines, NEW: starfield and slow comets behind the phone)
-2. src/phone/model.ts  -> <base>src/phone/model.ts  (248 lines)
-3. src/App.tsx         -> <base>src/App.tsx         (129 lines)
-4. src/index.css       -> <base>src/index.css       (75 lines)
-5. index.html          -> <base>index.html          (27 lines)
-6. public/og.png       -> <base>public/og.png       (binary image, 1200 x 630; upload it as is if you can, otherwise skip it and tell me)
+1. src/phone/space.ts  -> <base>src/phone/space.ts  (146 lines; comets are now aimed through the current camera view)
+2. src/phone/model.ts  -> <base>src/phone/model.ts  (248 lines; passes the camera to the space background)
 Write each file in full; never replace parts with "..." or "rest unchanged".
 
-index.html must match the repository exactly. The previous import dropped three tags, which must now be present:
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
+Head metadata: the published page has only the dark theme-color tag. Add the light one next to it, wherever this project actually defines the page head (index.html, or the root route's head/meta configuration if the head is rendered from code). Both must be served:
   <meta name="theme-color" content="#e9eaec" media="(prefers-color-scheme: light)" />
-(next to the existing dark theme-color tag)
-
-vite.config.ts: keep everything that is there and make sure defineConfig contains this build block. The previous import skipped it:
-  build: { rollupOptions: { output: { manualChunks: { three: ["three"] } } }, chunkSizeWarningLimit: 800 },
+  <meta name="theme-color" content="#141517" media="(prefers-color-scheme: dark)" />
+Check in the published HTML (view source), not only in index.html.
 
 Check:
-- The build passes with no TypeScript errors, and the production build has three.js in its own file (assets/three-*.js).
-- A "Space background" switch sits under "Press power key" and "Turntable", on by default. On: the 3D stage is dark space with small stars and two or three comets with tails drifting slowly across. Off: the plain light studio background. The choice is remembered after a reload.
-- The Graphite colour dot has a visible outline in dark mode.
-- The footer ends with "Messages and calls are simulated in your browser and never leave it."
+- The build passes with no TypeScript errors.
+- With "Space background" on, comets with tails drift slowly across the 3D stage, behind the phone. When one leaves, a new one enters within a few seconds to a few tens of seconds, also on a narrow phone-sized screen and after rotating the model to the back or side.
+- The switch still turns the background off and on and is remembered after a reload.
 - Unlock, open Methusalix, open "Aino Virtanen", send a message: ticks appear and a reply arrives.
 - No errors in the browser console.
 
-Report each file you wrote and its line count so I can compare it with the list above.
+Report each file you changed and its line count, and where you added the theme-color tag.
 ````
 
 ## Project knowledge (paste into Lovable: Project settings → Knowledge)

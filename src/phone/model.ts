@@ -222,7 +222,7 @@ export function createPhoneModel(stage: HTMLElement, glc: HTMLCanvasElement, lab
         if (tw >= 1) tw = null;
       }
       clock += dt;
-      if (spaceOn && space) space.update(clock, dt);
+      if (spaceOn && space) space.update(clock, dt, cam);
       ex += (exT - ex) * Math.min(1, dt * (RM ? 60 : 4.5));
       EX.forEach((q) => { q.o.position.z = q.z0 + q.dz * ex; });
       ctr.update();
