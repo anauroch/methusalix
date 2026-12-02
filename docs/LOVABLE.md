@@ -1,0 +1,113 @@
+# Publishing Methusalix with Lovable
+
+The goal is a public, read-only site like `okta-docs-atlas.lovable.app`: one page, no backend, no sign-in.
+
+Lovable can't import an existing repository. Connecting a Lovable project to GitHub always creates a new repository. There are two ways to get this code into a Lovable project:
+
+| | Route A: push (recommended) | Route B: prompt |
+|---|---|---|
+| How | Lovable creates its repo, you push this code into it | Lovable's agent fetches the files from this public repo |
+| Exact copy | Yes, byte for byte, including `og.png` and the lockfile | Only if the agent fetches every file verbatim |
+| Needs | `git` on your machine | Lovable's agent able to read public URLs |
+| Time | About 5 minutes | About 5 minutes plus checking |
+
+Both routes end with the same publish steps.
+
+---
+
+## Route A: push into the Lovable repository
+
+1. In Lovable, create a new project named **Methusalix**. Any one-line prompt will do; the content gets replaced.
+2. **Project settings → GitHub → Connect** and choose the `anauroch` account. Lovable creates a repository (private by default) and starts two-way sync on its default branch.
+3. On your machine:
+   ```sh
+   git clone https://github.com/anauroch/methusalix.git
+   cd methusalix
+   git remote add lovable https://github.com/anauroch/<lovable-created-repo>.git
+   git push lovable main --force
+   ```
+4. Lovable pulls pushes to its synced branch. If the status says GitHub is ahead and nothing happens, push an empty commit: `git commit --allow-empty -m sync && git push lovable main`.
+5. Optional: to end up with one repository named `methusalix`, rename this one (for example to `methusalix-source`) and archive it, then rename the Lovable repository to `methusalix`. Lovable keeps syncing after a rename. Don't delete the Lovable repository; deleting it stops the sync.
+
+Then paste the **Project knowledge** below into Lovable and go to **Publish**.
+
+---
+
+## Route B: prompt Lovable to pull the code
+
+Create a new Lovable project, then paste the prompt below as the first message. If Lovable says it can't read the URLs, use Route A. Don't let it rebuild the code from a description.
+
+### Prompt
+
+````text
+Replace this project's starter app with the Methusalix mockup from the public GitHub repository https://github.com/anauroch/methusalix (branch: main).
+
+COPY, DON'T REWRITE. Fetch each file listed below from its raw URL and write it at the same path with exactly the same content. Don't redesign, refactor, reformat, rename, shorten or "improve" anything. If you can't fetch a URL, stop and tell me which one. Don't recreate a file from memory or from a description.
+
+What the site is: a single read-only page. A three.js model of a phone whose screen is a canvas-drawn, clickable mock OS and messenger called Methusalix. Messages and calls are simulated in the browser. No backend, no Supabase, no auth, no database, no routing, no analytics, no forms.
+
+STEP 1 - Dependencies
+Add "three": "^0.185.1" to dependencies and "@types/three": "^0.185.0" to devDependencies. Keep every existing dependency.
+
+STEP 2 - Fetch and write these files verbatim (overwrite if they exist)
+Base URL: https://raw.githubusercontent.com/anauroch/methusalix/main/
+1. src/phone/data.ts   -> <base>src/phone/data.ts   (66 lines, sample chats and call log)
+2. src/phone/ui.ts     -> <base>src/phone/ui.ts     (482 lines, the phone OS and app drawn to a 2D canvas)
+3. src/phone/model.ts  -> <base>src/phone/model.ts  (234 lines, the three.js phone model)
+4. src/App.tsx         -> <base>src/App.tsx         (114 lines, page layout, controls, spec table, footer)
+5. src/main.tsx        -> <base>src/main.tsx        (10 lines)
+6. src/index.css       -> <base>src/index.css       (60 lines; replaces the starter CSS entirely, including the shadcn CSS variables)
+7. index.html          -> <base>index.html          (27 lines; title, description, Open Graph tags, Geist font)
+8. public/favicon.svg  -> <base>public/favicon.svg
+9. public/robots.txt   -> <base>public/robots.txt
+ui.ts and model.ts are long. Write them in full; never replace parts with "..." or "rest unchanged".
+
+STEP 3 - Remove the starter app
+The new src/App.tsx doesn't use react-router, react-query, toasters or tooltips. Delete src/pages/Index.tsx and src/pages/NotFound.tsx and any other file that only the old App.tsx imported. Leave src/components/ui (shadcn) in place even though it is unused. Leave tailwind.config.ts, postcss.config.js and tsconfig files as they are.
+
+STEP 4 - vite.config.ts
+Keep the existing config (port 8080, lovable-tagger in development). Add this inside defineConfig:
+  build: { rollupOptions: { output: { manualChunks: { three: ["three"] } } }, chunkSizeWarningLimit: 800 },
+
+STEP 5 - Check
+- The build passes with no TypeScript errors. If the project's TypeScript settings flag something in src/phone, fix it with the smallest possible type annotation and tell me what you changed. Don't change logic.
+- The page shows the title "Methusalix on open hardware", a 3D phone on the left, and controls, a flat phone screen and a spec table on the right.
+- Tapping the phone screen unlocks it. Open Methusalix, open "Aino Virtanen", type a message and send it: ticks appear and a reply arrives after a few seconds.
+- "Exploded" moves the back covers, battery and mainboard apart and shows labels.
+- No errors in the browser console.
+
+Report each file you wrote and its line count so I can compare it with the list above.
+````
+
+---
+
+## Project knowledge (paste into Lovable: Project settings → Knowledge)
+
+```text
+Methusalix is a public, read-only concept mockup: one page, no backend, no auth, no database, no routing, no analytics. Don't add Supabase or any server feature.
+
+Architecture
+- src/phone/ui.ts draws the whole phone OS and the Methusalix messenger to one 2D canvas (logical size 540 x 1202, rendered at 2x). Taps are hit-tested against regions registered during each draw. All state is in memory.
+- src/phone/model.ts builds the three.js phone (Fairphone Gen 6+ dimensions, 1 unit = 10 mm) and uses that same canvas as the screen texture. Taps on the 3D screen are raycast to UV coordinates and passed to ui.tap().
+- src/phone/data.ts holds the fictional sample chats and call log.
+- src/App.tsx is the page: header, 3D stage, side panel (colour, view, power, turntable, flat screen, spec table), footer disclaimer.
+
+Rules
+- Keep the footer disclaimer (unofficial, not affiliated with Fairphone B.V.; names and messages are fictional).
+- Visual style: Geist font; page ground #e9eaec (light) / #141517 (dark); a single orange accent #ff4f00 for focus and selected states only; phone UI accent #5b8cff.
+- To change phone screens or messenger behaviour, edit src/phone/ui.ts. To change the hardware model, edit src/phone/model.ts. Keep both framework-free TypeScript, not React components.
+- Waku carries messaging, signalling and key exchange; voice and video media go over WebRTC/SRTP. Keep that wording accurate in the UI and the spec table.
+```
+
+---
+
+## Publish
+
+1. In Lovable, select **Publish**.
+2. Set the subdomain, for example `methusalix` → `https://methusalix.lovable.app`.
+3. Set visibility to public.
+4. Check the live site on a phone-sized screen too. Below 900 px the layout stacks: 3D model first, then the controls.
+
+### Social preview image
+
+`index.html` points `og:image` at `https://raw.githubusercontent.com/anauroch/methusalix/main/public/og.png`, so link previews work with either route. If you later archive this repository, the URL keeps working. If you delete it, change both image tags in `index.html` to `https://<your-subdomain>.lovable.app/og.png`. Route A has the file already; for Route B, upload `public/og.png` to the Lovable project first.

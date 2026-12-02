@@ -47,6 +47,8 @@ npm run build      # static output in dist/
 
 ## Publish with Lovable
 
+The full guide, including a ready-made Lovable prompt and the project-knowledge text, is in [docs/LOVABLE.md](docs/LOVABLE.md).
+
 Lovable cannot import an existing repository. Connecting a Lovable project to GitHub always creates a **new** repository and starts two-way sync. The working route is to create an empty Lovable project, then push this code into the repository Lovable created:
 
 1. In Lovable, create a new project named `methusalix`. The starter content does not matter; it gets replaced.
