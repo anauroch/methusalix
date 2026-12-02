@@ -1,12 +1,12 @@
-// three.js model of the phone. Dimensions follow Fairphone (Gen. 6+) public specs:
-// 156.57 × 73.28 × 9.6 mm, 6.31" display, two-part screwed back cover. Units: 1 = 10 mm.
+// three.js model of the concept phone: about 157 × 73 × 9.6 mm, 6.3" display,
+// two-part screwed back cover, modular internals. Units: 1 = 10 mm.
 
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { CH, CW, type PhoneUI } from "./ui";
 
-export type Colourway = "cobalt" | "forest" | "black";
+export type Colourway = "blue" | "green" | "graphite";
 export type View = "front" | "back" | "side" | "exploded";
 export type PhoneModel = {
   colour: (k: Colourway) => void;
@@ -20,9 +20,9 @@ export type PhoneModel = {
 };
 
 const COL: Record<Colourway, [number, number, number]> = {
-  cobalt: [0x2b4fa0, 0x22407f, 0x1d3770],
-  forest: [0x2f4a3b, 0x263d31, 0x223529],
-  black: [0x1c1d20, 0x17181a, 0x111214],
+  blue: [0x2b4fa0, 0x22407f, 0x1d3770],
+  green: [0x2f4a3b, 0x263d31, 0x223529],
+  graphite: [0x1c1d20, 0x17181a, 0x111214],
 };
 const VIEWS: Record<View, [number, number, number]> = { front: [9, 4, 37], back: [-12, 5, -36], side: [37, 6, 5], exploded: [-33, 10, -19] };
 
@@ -76,7 +76,7 @@ export function createPhoneModel(stage: HTMLElement, glc: HTMLCanvasElement, lab
   const mGlass = new THREE.MeshPhysicalMaterial({ color: 0x050607, roughness: 0.12, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05 });
   const mLens = new THREE.MeshPhysicalMaterial({ color: 0x0a1020, roughness: 0.05, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.02 });
   function colour(k: Colourway) { const c = COL[k]; mCover.color.setHex(c[0]); mFrame.color.setHex(c[1]); mIsland.color.setHex(c[2]); }
-  colour("cobalt");
+  colour("blue");
 
   const phone = new THREE.Group(); scene.add(phone);
   phone.add(new THREE.Mesh(ext(r4(W - 2 * BV, H - 2 * BV, R0 - BV), D - 2 * BV, BV, 4), [mInner, mFrame]));
@@ -122,7 +122,7 @@ export function createPhoneModel(stage: HTMLElement, glc: HTMLCanvasElement, lab
     map: cTex(1024, 256, (x, w) => {
       x.fillStyle = "rgba(255,255,255,.42)"; x.textAlign = "center";
       x.font = "500 46px Geist,system-ui,sans-serif"; x.fillText("Open hardware · 12 user-replaceable parts", w / 2, 110);
-      x.font = "400 38px Geist,system-ui,sans-serif"; x.fillText("Opens with a T5 Torx driver", w / 2, 180);
+      x.font = "400 38px Geist,system-ui,sans-serif"; x.fillText("Opens with a T5 star driver", w / 2, 180);
     }),
   }));
   decal.rotation.y = Math.PI; decal.position.set(0, -botH / 2 + 1.3, -0.077); coverB.add(decal);

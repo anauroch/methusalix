@@ -148,7 +148,7 @@ export function createPhoneUI(canvas: HTMLCanvasElement, opts: { onPowerPress?: 
     wall(); status(); const d = new Date();
     T(hm(d), 32, 172, 72, 250, "#f4f5f7");
     T(d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }), 34, 206, 18, 400, "#aab1bd");
-    T("Kallio OS · no Google services · 0 trackers", 34, 234, 14, 400, "#7f8794");
+    T("Methusalix OS · open source · 0 trackers", 34, 234, 14, 400, "#7f8794");
     const cw = (CW - 48) / 4, top = CH - GB - 320;
     APPS.forEach(([id, name], i) => {
       const cx = 24 + cw * (i % 4) + cw / 2, cy = top + Math.floor(i / 4) * 132 + 40;
@@ -165,13 +165,13 @@ export function createPhoneUI(canvas: HTMLCanvasElement, opts: { onPowerPress?: 
     const rows: [string, string, ("airplane" | "wifi")?][] = [
       ["Airplane mode", S.airplane ? "Radios off, messages queue" : "Off", "airplane"],
       ["Wi-Fi", S.wifi ? "Connected · Home" : "Off", "wifi"],
-      ["Google services", "Not installed, not emulated"],
+      ["Proprietary services", "Not installed, not emulated"],
       ["App sources", "Open-source repositories only"],
-      ["Location", "On-device · OpenStreetMap tiles"],
+      ["Location", "On-device · open map data"],
       ["Telemetry", "None. There is no collector."],
       ["Battery", "82 % · user-replaceable module"],
       ["Verified boot", "Bootloader relocked with the OS key"],
-      ["About phone", "Kallio OS 1.0 · open hardware"],
+      ["About phone", "Methusalix OS 1.0 · open hardware"],
     ];
     let y = 120;
     rows.forEach(([t, s, k]) => {

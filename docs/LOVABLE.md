@@ -1,6 +1,6 @@
 # Publishing Methusalix with Lovable
 
-The goal is a public, read-only site like `okta-docs-atlas.lovable.app`: one page, no backend, no sign-in.
+The goal is a public, read-only concept-mockup site: one page, no backend, no sign-in.
 
 Lovable can't import an existing repository. Connecting a Lovable project to GitHub always creates a new repository. There are two ways to get this code into a Lovable project:
 
@@ -54,9 +54,9 @@ Base URL: https://raw.githubusercontent.com/anauroch/methusalix/main/
 1. src/phone/data.ts   -> <base>src/phone/data.ts   (66 lines, sample chats and call log)
 2. src/phone/ui.ts     -> <base>src/phone/ui.ts     (482 lines, the phone OS and app drawn to a 2D canvas)
 3. src/phone/model.ts  -> <base>src/phone/model.ts  (234 lines, the three.js phone model)
-4. src/App.tsx         -> <base>src/App.tsx         (114 lines, page layout, controls, spec table, footer)
+4. src/App.tsx         -> <base>src/App.tsx         (115 lines, page layout, controls, spec table, footer)
 5. src/main.tsx        -> <base>src/main.tsx        (10 lines)
-6. src/index.css       -> <base>src/index.css       (60 lines; replaces the starter CSS entirely, including the shadcn CSS variables)
+6. src/index.css       -> <base>src/index.css       (61 lines; replaces the starter CSS entirely, including the shadcn CSS variables)
 7. index.html          -> <base>index.html          (27 lines; title, description, Open Graph tags, Geist font)
 8. public/favicon.svg  -> <base>public/favicon.svg
 9. public/robots.txt   -> <base>public/robots.txt
@@ -71,7 +71,7 @@ Keep the existing config (port 8080, lovable-tagger in development). Add this in
 
 STEP 5 - Check
 - The build passes with no TypeScript errors. If the project's TypeScript settings flag something in src/phone, fix it with the smallest possible type annotation and tell me what you changed. Don't change logic.
-- The page shows the title "Methusalix on open hardware", a 3D phone on the left, and controls, a flat phone screen and a spec table on the right.
+- The page shows the title "Methusalix on open hardware" with a "Concept mockup" tag, a 3D phone on the left, and controls (Deep Blue, Moss Green, Graphite; Front, Back, Side, Exploded), a flat phone screen and a spec table on the right.
 - Tapping the phone screen unlocks it. Open Methusalix, open "Aino Virtanen", type a message and send it: ticks appear and a reply arrives after a few seconds.
 - "Exploded" moves the back covers, battery and mainboard apart and shows labels.
 - No errors in the browser console.
@@ -88,12 +88,13 @@ Methusalix is a public, read-only concept mockup: one page, no backend, no auth,
 
 Architecture
 - src/phone/ui.ts draws the whole phone OS and the Methusalix messenger to one 2D canvas (logical size 540 x 1202, rendered at 2x). Taps are hit-tested against regions registered during each draw. All state is in memory.
-- src/phone/model.ts builds the three.js phone (Fairphone Gen 6+ dimensions, 1 unit = 10 mm) and uses that same canvas as the screen texture. Taps on the 3D screen are raycast to UV coordinates and passed to ui.tap().
+- src/phone/model.ts builds the three.js concept phone (about 157 x 73 x 9.6 mm, 1 unit = 10 mm) and uses that same canvas as the screen texture. Taps on the 3D screen are raycast to UV coordinates and passed to ui.tap().
 - src/phone/data.ts holds the fictional sample chats and call log.
-- src/App.tsx is the page: header, 3D stage, side panel (colour, view, power, turntable, flat screen, spec table), footer disclaimer.
+- src/App.tsx is the page: header with a "Concept mockup" tag, 3D stage, side panel (colour, view, power, turntable, flat screen, spec table), footer disclaimer.
 
 Rules
-- Keep the footer disclaimer (unofficial, not affiliated with Fairphone B.V.; names and messages are fictional).
+- Keep it a mockup: keep the "Concept mockup" tag and the footer disclaimer (device, Methusalix OS, app, people and messages are fictional).
+- No real brand, company or product names anywhere in the UI, copy or metadata. The OS and the messenger are both called Methusalix. Technical protocol names (Waku, WebRTC, SRTP, USB-C) are fine.
 - Visual style: Geist font; page ground #e9eaec (light) / #141517 (dark); a single orange accent #ff4f00 for focus and selected states only; phone UI accent #5b8cff.
 - To change phone screens or messenger behaviour, edit src/phone/ui.ts. To change the hardware model, edit src/phone/model.ts. Keep both framework-free TypeScript, not React components.
 - Waku carries messaging, signalling and key exchange; voice and video media go over WebRTC/SRTP. Keep that wording accurate in the UI and the spec table.

@@ -1,6 +1,6 @@
 # Methusalix
 
-Interactive concept mockup: a repairable open-hardware phone on a de-Googled OS, running **Methusalix**, a peer-to-peer messenger with chat, voice and video.
+Interactive concept mockup: a repairable open-hardware phone running **Methusalix OS** and the **Methusalix** peer-to-peer messenger, with chat, voice and video.
 
 The site has one page and is browse-only. You rotate a three.js model of the phone and use its screen: lock screen, home screen, Settings, and the Methusalix app (chats, group chat, calls, identity). Messages and calls are simulated in the browser. Nothing is sent anywhere and nothing is stored.
 
@@ -8,15 +8,15 @@ The site has one page and is browse-only. You rotate a three.js model of the pho
 
 | Part | Detail |
 |---|---|
-| Chassis | Fairphone (Gen. 6+) public dimensions: 156.57 × 73.28 × 9.6 mm, two-part back cover held by T5 Torx screws, camera island, power key with fingerprint reader |
-| Colourways | Cobalt Blue, Forest Green, Horizon Black |
+| Chassis | Concept device, about 157 × 73 × 9.6 mm: two-part back cover held by T5 star screws, camera island, power key with fingerprint reader |
+| Colourways | Deep Blue, Moss Green, Graphite |
 | Views | Front, back, side, exploded (back covers, battery module, mainboard) |
-| OS | *Kallio OS* (fictional): AOSP base, no Google Mobile Services, relockable bootloader |
+| OS | *Methusalix OS* (fictional): open source, no proprietary platform services, relockable bootloader |
 | Messenger | *Methusalix*: keypair identity with no phone number, Waku v2 transport, delivery states, offline queue (try Airplane mode in Settings), voice and video call flow |
 
 ### Design decision: Whisper → Waku, media over WebRTC
 
-The brief referenced Ethereum Whisper. Whisper is deprecated. Its successor is **Waku v2**, which replaced Whisper's proof-of-work spam control with RLN rate limiting. Neither protocol suits real-time media: gossip relays add too much and too uneven latency. Methusalix therefore splits the job:
+The brief referenced the Whisper messaging protocol, which is deprecated. Its successor is **Waku v2**, which replaced Whisper's proof-of-work spam control with RLN rate limiting. Neither protocol suits real-time media: gossip relays add too much and too uneven latency. Methusalix therefore splits the job:
 
 - **Waku**: identity, messages, call signalling and key exchange
 - **WebRTC/SRTP**: voice and video, sent directly between the phones
@@ -63,8 +63,8 @@ Lovable cannot import an existing repository. Connecting a Lovable project to Gi
 
 From then on, the Lovable-created repository is the one that syncs. Either work there and archive this repository, or keep this one as the source and push to the `lovable` remote after each change. Don't edit both, or they will drift apart.
 
-A static host (GitHub Pages, Cloudflare Pages, Netlify) also works without Lovable: `npm run build` and serve `dist/`.
+Any static host also works without Lovable: `npm run build` and serve `dist/`.
 
 ## Disclaimer
 
-Concept mockup for illustration. Unofficial: not affiliated with or endorsed by Fairphone B.V. Chassis figures follow its public Gen 6+ specification, and Fairphone is a trademark of its owner. Methusalix, Kallio OS, the contacts and the messages are fictional.
+Concept mockup for illustration only. The device, Methusalix OS, the Methusalix app, the contacts and the messages are fictional.

@@ -46,7 +46,7 @@ export function sampleChats(): Chat[] {
     },
     {
       name: "Lena Koski", ini: "LK", col: "#3fb6a8", unread: 0,
-      msgs: [mk(false, "What screwdriver does the back cover take?", "Mon"), mk(true, "T5 Torx. Two screws on the top panel, six on the bottom.", "Mon", "read")],
+      msgs: [mk(false, "What screwdriver does the back cover take?", "Mon"), mk(true, "T5 star bit. Two screws on the top panel, six on the bottom.", "Mon", "read")],
       rep: ["Perfect, ordering one.", "Thanks!"],
     },
     {

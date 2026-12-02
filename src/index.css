@@ -23,7 +23,8 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 Geis
 
 .top { padding: 20px max(3vw, 16px) 16px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 28px; border-bottom: 1px solid var(--line); }
 .top h1 { margin: 0; font-size: clamp(28px, 3.2vw, 40px); line-height: 1.05; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
-.top p { margin: 0; color: var(--mut); max-width: 64ch; }
+.top p { margin: 0; color: var(--mut); max-width: 64ch; flex-basis: 100%; }
+.tag { align-self: center; font-size: 13px; font-weight: 500; padding: 3px 10px; border-radius: 999px; border: 1px dashed var(--mut); color: var(--mut); white-space: nowrap; }
 
 .wrap { display: grid; grid-template-columns: minmax(0, 1fr) 380px; }
 .stage { position: relative; height: calc(100vh - 86px); min-height: 620px; background: radial-gradient(60% 55% at 50% 45%, light-dark(#ffffff, #2a2c31), var(--bg)); overflow: hidden; touch-action: none; }

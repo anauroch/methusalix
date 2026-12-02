@@ -3,9 +3,9 @@ import { createPhoneUI } from "./phone/ui";
 import { createPhoneModel, type Colourway, type PhoneModel, type View } from "./phone/model";
 
 const COLOURS: { id: Colourway; name: string; swatch: string }[] = [
-  { id: "cobalt", name: "Cobalt Blue", swatch: "#2b4fa0" },
-  { id: "forest", name: "Forest Green", swatch: "#2f4a3b" },
-  { id: "black", name: "Horizon Black", swatch: "#1c1d20" },
+  { id: "blue", name: "Deep Blue", swatch: "#2b4fa0" },
+  { id: "green", name: "Moss Green", swatch: "#2f4a3b" },
+  { id: "graphite", name: "Graphite", swatch: "#1c1d20" },
 ];
 const VIEWS: { id: View; name: string }[] = [
   { id: "front", name: "Front" },
@@ -14,11 +14,11 @@ const VIEWS: { id: View; name: string }[] = [
   { id: "exploded", name: "Exploded" },
 ];
 const SPEC: [string, string][] = [
-  ["Chassis", "156.6 × 73.3 × 9.6 mm, 193 g, two-part back cover held by T5 Torx screws (Fairphone Gen 6+ reference)"],
-  ["Display", "6.31″ LTPO AMOLED, punch-hole selfie camera"],
-  ["Repair", "12 user-replaceable parts; battery, display, USB-C and back cover in under five minutes"],
-  ["OS", "Kallio OS (concept): AOSP base, no Google Mobile Services, relockable bootloader, open-source app repos"],
-  ["Messaging", "Methusalix on Waku v2, the successor to Ethereum Whisper. Identity is a keypair, no phone number"],
+  ["Chassis", "About 157 × 73 × 9.6 mm and 190 g, two-part back cover held by T5 star screws"],
+  ["Display", "6.3″ OLED, punch-hole selfie camera"],
+  ["Repair", "Modular: battery, display, USB-C port, cameras and back covers are user-replaceable"],
+  ["OS", "Methusalix OS: open source, no proprietary platform services, relockable bootloader, open app repositories"],
+  ["Messaging", "Methusalix, peer-to-peer over Waku v2. Identity is a keypair, no phone number"],
   ["Calls", "Waku carries signalling and key exchange; media runs peer-to-peer over WebRTC/SRTP"],
 ];
 
@@ -29,7 +29,7 @@ export default function App() {
   const flatRef = useRef<HTMLCanvasElement>(null);
   const modelRef = useRef<PhoneModel | null>(null);
   const uiRef = useRef<ReturnType<typeof createPhoneUI> | null>(null);
-  const [colour, setColour] = useState<Colourway>("cobalt");
+  const [colour, setColour] = useState<Colourway>("blue");
   const [view, setView] = useState<View>("front");
   const [spin, setSpin] = useState(false);
   const [state3d, setState3d] = useState<"loading" | "ready" | "failed">("loading");
@@ -61,7 +61,8 @@ export default function App() {
     <>
       <header className="top">
         <h1>Methusalix on open hardware</h1>
-        <p>A repairable phone on a de-Googled OS, running a peer-to-peer messenger with chat, voice and video. Every screen is clickable.</p>
+        <span className="tag">Concept mockup</span>
+        <p>A repairable phone running Methusalix OS and its peer-to-peer messenger, with chat, voice and video. Every screen is clickable.</p>
       </header>
       <main className="wrap">
         <section className="stage" ref={stageRef} aria-label="3D phone model">
@@ -107,7 +108,7 @@ export default function App() {
         </aside>
       </main>
       <footer className="foot">
-        <p>Concept mockup for illustration. Unofficial: not affiliated with or endorsed by Fairphone B.V.; chassis figures follow its public Gen 6+ specification, and Fairphone is a trademark of its owner. Methusalix, Kallio OS, contacts and messages are fictional. Messages and calls are simulated in your browser; nothing is sent anywhere and nothing is stored.</p>
+        <p>Concept mockup for illustration only. The device, Methusalix OS, the Methusalix app, the people and the messages are fictional. Messages and calls are simulated in your browser; nothing is sent anywhere and nothing is stored.</p>
       </footer>
     </>
   );
