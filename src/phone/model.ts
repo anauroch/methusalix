@@ -4,6 +4,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { createSpace, type Space } from "./space";
 import { CH, CW, type PhoneUI } from "./ui";
 
 export type Colourway = "blue" | "green" | "graphite";
@@ -12,6 +13,8 @@ export type PhoneModel = {
   colour: (k: Colourway) => void;
   go: (v: View) => void;
   spin: (on: boolean) => void;
+  /** Space background: starfield and comets. */
+  fx: (on: boolean) => void;
   press: () => void;
   /** Call after ui.frame() returned true. */
   screenChanged: () => void;
@@ -36,7 +39,7 @@ export function createPhoneModel(stage: HTMLElement, glc: HTMLCanvasElement, lab
   renderer.toneMappingExposure = 1.05;
 
   const scene = new THREE.Scene();
-  const cam = new THREE.PerspectiveCamera(28, 1, 0.1, 300);
+  const cam = new THREE.PerspectiveCamera(28, 1, 0.5, 3000);
   cam.position.fromArray(VIEWS.front);
   const ctr = new OrbitControls(cam, glc);
   ctr.enableDamping = true; ctr.enablePan = false; ctr.minDistance = 16; ctr.maxDistance = 80; ctr.autoRotateSpeed = 1.4;
@@ -172,6 +175,14 @@ export function createPhoneModel(stage: HTMLElement, glc: HTMLCanvasElement, lab
   }
   ctr.addEventListener("start", () => { tw = null; });
 
+  // Optional space background, created on first use.
+  let space: Space | null = null, spaceOn = false, clock = 0;
+  function fx(on: boolean) {
+    spaceOn = on;
+    if (on) { if (!space) space = createSpace(RM); scene.add(space.group); }
+    else if (space) scene.remove(space.group);
+  }
+
   // Taps on the 3D screen are mapped to UI coordinates; the side key is the power key.
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   let down: [number, number] | null = null;
@@ -198,7 +209,7 @@ export function createPhoneModel(stage: HTMLElement, glc: HTMLCanvasElement, lab
   ro.observe(stage);
 
   return {
-    colour, go,
+    colour, go, fx,
     spin: (on) => { ctr.autoRotate = on; },
     press() { power.position.x = W / 2 + 0.005; setTimeout(() => { power.position.x = W / 2 + 0.03; }, 140); },
     screenChanged() { tex.needsUpdate = true; },
@@ -210,6 +221,8 @@ export function createPhoneModel(stage: HTMLElement, glc: HTMLCanvasElement, lab
         cam.position.setFromSpherical(sp);
         if (tw >= 1) tw = null;
       }
+      clock += dt;
+      if (spaceOn && space) space.update(clock, dt);
       ex += (exT - ex) * Math.min(1, dt * (RM ? 60 : 4.5));
       EX.forEach((q) => { q.o.position.z = q.z0 + q.dz * ex; });
       ctr.update();
@@ -223,6 +236,7 @@ export function createPhoneModel(stage: HTMLElement, glc: HTMLCanvasElement, lab
     },
     destroy() {
       ac.abort(); ro.disconnect(); ctr.dispose();
+      if (space) { scene.remove(space.group); space.dispose(); space = null; }
       LB.forEach(({ el }) => el.remove());
       scene.traverse((o) => {
         const m = o as THREE.Mesh;

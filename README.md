@@ -13,6 +13,7 @@ The site has one page and is browse-only. You rotate a three.js model of the pho
 | Views | Front, back, side, exploded (back covers, battery module, mainboard) |
 | OS | *Methusalix OS* (fictional): open source, no proprietary platform services, relockable bootloader |
 | Messenger | *Methusalix*: keypair identity with no phone number, Waku v2 transport, delivery states, offline queue (try Airplane mode in Settings), voice and video call flow |
+| Background | Optional space background: starfield and a few slow comets behind the phone, toggled with the "Space background" switch and remembered in this browser |
 
 ### Design decision: Whisper → Waku, media over WebRTC
 
@@ -32,6 +33,7 @@ src/
   App.tsx            page layout, controls, spec table, footer
   phone/ui.ts        phone OS + Methusalix app, drawn to one 2D canvas
   phone/model.ts     three.js model; uses the UI canvas as the screen texture
+  phone/space.ts     optional starfield and comets behind the phone
   phone/data.ts      fictional sample chats and call log
 ```
 

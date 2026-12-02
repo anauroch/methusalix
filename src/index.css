@@ -32,6 +32,20 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 Geis
 #labels { position: absolute; inset: 0; pointer-events: none; }
 .lbl { position: absolute; left: 0; top: 0; font: 500 13px Geist, system-ui, sans-serif; padding: 4px 10px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); white-space: nowrap; opacity: 0; color: var(--ink); }
 .hint { position: absolute; left: 16px; right: 16px; bottom: 12px; margin: 0; font-size: 13px; color: var(--mut); pointer-events: none; }
+/* Space background on: the stage is deep space in both themes and carries its own dark palette */
+.stage.fx { color-scheme: dark; --mut: #9aa4b6; --card: #151b28; --line: #263049; --ink: #e7ecf4;
+  background: radial-gradient(ellipse 70% 60% at 22% 18%, rgba(64, 96, 190, 0.2), transparent 70%),
+    radial-gradient(ellipse 55% 50% at 82% 80%, rgba(110, 70, 170, 0.16), transparent 70%),
+    radial-gradient(ellipse 40% 35% at 70% 20%, rgba(30, 150, 140, 0.09), transparent 70%),
+    linear-gradient(160deg, #070b16 0%, #04060c 55%, #090714 100%); }
+.switch { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 15px; font-weight: 500; cursor: pointer; user-select: none; }
+.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.switch .track { position: relative; width: 36px; height: 22px; border-radius: 999px; background: color-mix(in srgb, var(--mut) 45%, transparent); border: 1px solid color-mix(in srgb, var(--mut) 45%, transparent); transition: background 0.15s; }
+.switch .track::after { content: ""; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--card); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); transition: transform 0.15s; }
+.switch input:checked + .track { background: var(--acc); border-color: var(--acc); }
+.switch input:checked + .track::after { transform: translateX(14px); }
+.switch input:focus-visible + .track { outline: 2px solid var(--acc); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .switch .track, .switch .track::after { transition: none; } }
 .load { position: absolute; inset: 0; display: grid; place-items: center; color: var(--mut); padding: 24px; text-align: center; }
 
 aside { padding: 22px 24px 32px; border-left: 1px solid var(--line); display: grid; gap: 22px; align-content: start; }
@@ -41,7 +55,7 @@ aside button { font: 500 15px Geist, system-ui, sans-serif; color: var(--ink); b
 aside button:hover { border-color: var(--mut); }
 aside button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 aside button[aria-pressed="true"] { border-color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); }
-aside button i { width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3); }
+aside button i { width: 16px; height: 16px; border-radius: 50%; box-shadow: 0 0 0 1px var(--mut), inset 0 0 0 1px rgba(255, 255, 255, 0.3); }
 figure { margin: 0; display: grid; justify-items: center; gap: 12px; }
 #ui { width: min(250px, 62vw); height: auto; aspect-ratio: 540 / 1202; border-radius: 30px; background: #000; box-shadow: 0 0 0 7px #0b0b0c, 0 18px 40px rgba(0, 0, 0, 0.25); cursor: pointer; touch-action: manipulation; }
 figcaption { font-size: 13px; color: var(--mut); text-align: center; max-width: 34ch; }
